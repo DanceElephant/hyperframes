@@ -23,7 +23,10 @@ jobs:
       - uses: ./.github/actions/prepare-ffmpeg-bin
       - run: bash scripts/ci/install-workspace-dependencies.sh
       - run: bun run build
+      - run: git fetch --depth=1 https://github.com/heygen-com/hyperframes.git 748d1251be1655de174b655a0508ebba77a26461 && git show FETCH_HEAD:scripts/package-size-budgets.json > /tmp/base-size-budgets.json
       - run: bun run verify:packed-manifests
+        env:
+          SIZE_BUDGETS_BASE_FILE: /tmp/base-size-budgets.json
       - run: bun run --filter '*' typecheck
       - run: bun run typecheck:scripts
   studio:
