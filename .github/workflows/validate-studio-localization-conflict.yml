@@ -28,7 +28,7 @@ jobs:
       - uses: ./.github/actions/prepare-ffmpeg-bin
       - run: bash scripts/ci/install-workspace-dependencies.sh
       - run: bun run build
-      - run: git show 91d9c2db2737b05f605addc0d6595b348bbe6cd1:scripts/package-size-budgets.json > /tmp/base-size-budgets.json
+      - run: git show 8ffac1efd6e9bf09a175e111b3d4372817703da6:scripts/package-size-budgets.json > /tmp/base-size-budgets.json
       - run: bun run verify:packed-manifests
         env:
           SIZE_BUDGETS_BASE_FILE: /tmp/base-size-budgets.json
