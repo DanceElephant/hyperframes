@@ -1,0 +1,50 @@
+name: Studio localization conflict validation
+
+on:
+  push:
+    branches: [codex/verify-studio-localization-conflict-20261207]
+
+permissions:
+  contents: read
+
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          lfs: true
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: corepack prepare pnpm@10.17.1 --activate
+      - uses: ./.github/actions/prepare-ffmpeg-bin
+      - run: bash scripts/ci/install-workspace-dependencies.sh
+      - run: bun run build
+      - run: git show 91d9c2db2737b05f605addc0d6595b348bbe6cd1:scripts/package-size-budgets.json > /tmp/base-size-budgets.json
+      - run: bun run verify:packed-manifests
+        env:
+          SIZE_BUDGETS_BASE_FILE: /tmp/base-size-budgets.json
+      - run: bun run --filter '*' typecheck
+      - run: bun run typecheck:scripts
+
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          lfs: true
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-test-workspace
+      - run: bun run --cwd packages/studio test --shard=${{ matrix.shard }}/3
